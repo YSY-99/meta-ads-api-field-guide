@@ -1,0 +1,76 @@
+{
+  "_comment": "Example .claude/settings.json for Meta Ads work. Copy to .claude/settings.json in your project and adjust.",
+
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(curl -s:*)",
+      "Read(*.md)",
+      "Read(*.py)",
+      "Read(*.json)",
+      "mcp__meta-ads__get_*",
+      "mcp__meta-ads__list_*",
+      "mcp__meta-ads__search_*",
+      "Skill(meta-ads)",
+      "Skill(meta-ads:*)"
+    ]
+  },
+
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '📚 Meta Ads session. Read docs/07-pitfalls.md before writes. Rate limit: 300 + 40×active_ads/hour.'"
+          }
+        ]
+      }
+    ],
+
+    "PreToolUse": [
+      {
+        "matcher": "mcp__meta-ads__(create_campaign|create_ad_set|create_ad|create_ad_creative)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/enforce-paused.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__meta-ads__(update|delete|pause|resume).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '⚠️  WRITE OPERATION — user approved? RSIV phase completed? Attribution from donor?'"
+          }
+        ]
+      }
+    ],
+
+    "PostToolUse": [
+      {
+        "matcher": "mcp__meta-ads__(create|update|delete|pause|resume).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/log-api-write.sh"
+          }
+        ]
+      }
+    ],
+
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '🧠 Session ending. New error encountered? → docs/07-pitfalls.md. New lesson? → tasks/lessons.md.'"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "_comment": "Example .mcp.json for Meta Ads work with Claude Code. Pick ONE of the MCP servers below. Copy the chosen block into your project's .mcp.json.",
+
+  "mcpServers": {
+    "_option_1_pipeboard_remote": {
+      "_note": "Recommended for most users — cloud-hosted, no local setup, most mature. Get token at https://pipeboard.co",
+      "url": "https://mcp.pipeboard.co/meta-ads-mcp?token=YOUR_PIPEBOARD_TOKEN"
+    },
+
+    "_option_2_pipeboard_local": {
+      "_note": "Self-hosted Pipeboard. Requires `uvx` installed.",
+      "command": "uvx",
+      "args": ["meta-ads-mcp"],
+      "env": {
+        "META_APP_ID": "YOUR_APP_ID",
+        "META_APP_SECRET": "YOUR_APP_SECRET"
+      }
+    },
+
+    "_option_3_mikusnuz_maximum_coverage": {
+      "_note": "135 tools, TypeScript, v25.0-ready. Best for power users needing catalog/CAPI/experiments.",
+      "command": "npx",
+      "args": ["-y", "@mikusnuz/meta-ads-mcp"],
+      "env": {
+        "META_ADS_ACCESS_TOKEN": "YOUR_SYSTEM_USER_TOKEN",
+        "META_AD_ACCOUNT_ID": "act_YOUR_DEFAULT_ACCOUNT",
+        "META_APP_ID": "YOUR_APP_ID",
+        "META_APP_SECRET": "YOUR_APP_SECRET",
+        "META_BUSINESS_ID": "YOUR_BUSINESS_ID",
+        "META_PIXEL_ID": "YOUR_PIXEL_ID"
+      }
+    },
+
+    "_option_4_konquest_safety_first": {
+      "_note": "57 tools with explicit safety gates and review queue. Best for regulated/high-stakes workflows.",
+      "command": "uv",
+      "args": ["--directory", "/path/to/konquest-meta-ads-mcp", "run", "python", "-m", "meta_ads_mcp"],
+      "env": {
+        "META_ACCESS_TOKEN": "YOUR_SYSTEM_USER_TOKEN",
+        "VAULT_PATH": "./marketing-vault"
+      }
+    }
+  },
+
+  "_active_example": {
+    "_comment_again": "Uncomment ONE of the options above and rename it from '_option_X_...' to a clean name like 'meta-ads'. Example of the final shape:",
+    "mcpServers": {
+      "meta-ads": {
+        "url": "https://mcp.pipeboard.co/meta-ads-mcp?token=YOUR_PIPEBOARD_TOKEN"
+      }
+    }
+  }
+}
