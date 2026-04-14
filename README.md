@@ -1,38 +1,57 @@
-# Meta Ads API: The Field Guide
+# Meta Ads Field Guide for Claude Code
 
-> Battle-tested notes on the Meta Marketing API. Official docs say X. Production says X + 40 caveats. This repo is the caveats.
+> **Claude Code + Meta Ads without disasters.** A drop-in skill, 3 subagents, and safety hooks that let marketers run Facebook/Instagram campaign automation safely — built on 4,800+ lines of battle-tested Meta Marketing API field notes.
 
-The Meta Marketing API is powerful but the documentation is scattered across a dozen pages, deprecations land every quarter, and the gap between "hello world" tutorials and running production automation is huge. This guide collects what actually matters — formulas with numbers, failure modes, workarounds, decision trees, and recipes you can run tomorrow.
+Marketers are using Claude Code to automate Meta Ads work: creating campaigns, pulling insights, scaling budgets, analyzing creatives. But the LLM doesn't know that:
+
+- Changing a budget by more than 20% silently resets your Learning Phase
+- The same image hash from another ad account will render as a placeholder (no error)
+- `CONVERSIONS` and `LINK_CLICKS` objectives are deprecated — new campaigns need `OUTCOME_*`
+- Editing 5+ budgets in an hour locks the ad set for 60 minutes
+- Most MCP servers let you create ads with `status: "ACTIVE"` by default
+
+So Claude makes confident, expensive mistakes.
+
+This repo fixes that. **Copy one folder into your project** and Claude Code suddenly:
+
+- **Blocks** any API call that would create non-PAUSED ads (via `PreToolUse` hook)
+- **Follows** a Research → Synthesis → Implementation → Verification workflow with a user-approval gate
+- **Loads** the right field guide page for the current task (rate limits, insights, budgets, creatives, etc.)
+- **Knows** the 23 production pitfalls that Meta's official docs don't warn you about
+- **Enforces** v24-compliant fields so you don't ship deprecated code
 
 **Last verified for**: Marketing API **v24.0** (October 2025) · Planning for **v25.0** (Q1 2026).
 
 ---
 
-## Why this repo exists
+## Who this is for
 
-Search GitHub for "Meta Ads API" and you'll find:
+**Primarily:**
 
-- **SDKs** (Python, PHP, Node, Java, Ruby) — handle syntax, not strategy
-- **MCP servers** (Pipeboard, Konquest, Armavita) — let AI call the API, but assume you already know what to ask
-- **ETL vendors** (Fivetran, Supermetrics, Funnel, Windsor) — hide the API behind a paywall
-- **Tutorials** — stop at "hello world" + happy path
-- **Ad Library scrapers** — for competitor research, not automation
+- 🎯 **Marketers using Claude Code** who want to safely scale their Meta Ads work without learning the API internals
+- 🧠 **Growth / performance marketers** running multiple accounts who need parallel audits, creative analysis, bulk campaign launches
+- 🛠️ **Marketing ops teams** wanting to codify their RSIV workflow as hooks + skills, not prompt discipline
 
-**What's missing**: a guide to the _non-obvious mechanics_ that bite you in production. Why your insights call times out. Why your budget edit was silently ignored. Why your creative rendered as a placeholder. Why your CPA spiked after a 25% budget increase. How to do this at scale without hitting rate limits.
+**Also useful for:**
 
-That's this repo. Field notes from running Meta ads automation at scale, sanitized for everyone else.
+- 👩‍💻 Developers building internal Meta Ads tools
+- 📊 Data / ETL engineers shipping Meta Ads → warehouse pipelines
+- 🤖 Anyone using Cursor, ChatGPT, or custom agents that need Meta API context
+
+**Not for**: "what is a Facebook Pixel" tutorials, Ads Manager UI walkthroughs, or generic CRO strategy advice.
 
 ---
 
-## Who this is for
+## What's missing in the ecosystem (and why this exists)
 
-- **Developers** building internal Meta Ads tools
-- **ETL engineers** shipping Meta Ads → warehouse pipelines
-- **Marketing ops** automating campaign creation, creative upload, reporting
-- **Solo advertisers** who outgrew Ads Manager and need scripts
-- **Teams using Claude Code / Cursor / MCP** who need the LLM to stop making up API parameters
+Search GitHub for "Meta Ads" and you'll find:
 
-**Not for**: "what is a Facebook Pixel" tutorials, screenshot-heavy Ads Manager walkthroughs, or generic CRO advice.
+- **SDKs** (Python, PHP, Node, Java, Ruby) — handle syntax, not strategy
+- **MCP servers** (Pipeboard, mikusnuz, Konquest, Armavita) — let the LLM call the API, but assume you already know what to ask
+- **ETL vendors** (Fivetran, Supermetrics, Funnel, Windsor) — hide the API behind a paywall
+- **Tutorials** — stop at "hello world" + happy path
+
+**What's missing**: a Claude Code integration that turns house rules ("always PAUSED", "attribution from donor", "incremental > rebuild") into enforced guardrails — paired with the production knowledge about _why_ those rules exist. That's this repo.
 
 ---
 
